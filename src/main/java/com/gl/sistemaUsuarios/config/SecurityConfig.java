@@ -6,6 +6,7 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.http.HttpMethod;
 
 @Configuration
 public class SecurityConfig {
@@ -21,6 +22,8 @@ public class SecurityConfig {
                                 "/v3/api-docs/**",
                                 "/users/register",
                                 "/users/login")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/users", "/users/")
                         .permitAll()
                         .anyRequest().authenticated())
                 .httpBasic(Customizer.withDefaults());
