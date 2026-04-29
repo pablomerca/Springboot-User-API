@@ -4,19 +4,22 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
+
 import com.gl.sistemaUsuarios.exception.ErrorResponse;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    // @ExceptionHandler(ProductNotFoundException.class)
-    // public ResponseEntity<ErrorResponse> handleProductNotFoundException(ProductNotFoundException ex) {
-    //     ErrorResponse errorResponse = new ErrorResponse(
-    //             HttpStatus.NOT_FOUND.value(),
-    //             ex.getMessage()
-    //     );
-    //     return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
-    // }
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ErrorResponse> handleResponseStatusException(ResponseStatusException ex) {
+        HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
+        ErrorResponse errorResponse = new ErrorResponse(
+                status.value(),
+                ex.getReason() != null ? ex.getReason() : ex.getMessage()
+        );
+        return new ResponseEntity<>(errorResponse, status);
+    }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGlobalException(Exception ex) {
